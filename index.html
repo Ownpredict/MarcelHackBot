@@ -3,209 +3,297 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prédiction IA – BetAndYou RDC</title>
+  <title>EXPLOIT TERMINAL - BETANDYOU RDC</title>
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+    :root {
+      --hacker-green: #0f0;
+      --hacker-dark-green: #003300;
+      --alert-red: #ff0000;
+    }
+
     body {
-      background-color: #0d0d0d;
+      background-color: #000;
+      color: var(--hacker-green);
+      font-family: 'Share Tech Mono', monospace;
+      margin: 0;
+      overflow-x: hidden;
     }
-    .console-box {
-      font-family: monospace;
-      background-color: #1a1a1a;
-      padding: 1rem;
-      border-radius: 0.5rem;
-      box-shadow: 0 0 15px rgba(250, 204, 21, 0.3);
-      border: 1px solid #facc15;
-      color: #facc15;
-      height: 250px;
-      overflow-y: auto;
-    }
-    .loading-screen {
-      font-family: monospace;
-      background: #000;
-      color: #facc15;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      flex-direction: column;
-      z-index: 50;
+
+    /* Effet d'écran CRT (Lignes de balayage) */
+    body::before {
+      content: " ";
+      display: block;
       position: fixed;
       top: 0;
       left: 0;
-      width: 100%;
+      bottom: 0;
+      right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+      z-index: 2;
+      background-size: 100% 2px, 3px 100%;
+      pointer-events: none;
     }
-    .hidden-screen { display: none; }
-    .btn-yellow {
-      background: linear-gradient(90deg, #facc15 0%, #eab308 100%);
+
+    .crt-flicker {
+      animation: flicker 0.15s infinite;
+    }
+
+    @keyframes flicker {
+      0% { opacity: 0.95; }
+      100% { opacity: 1; }
+    }
+
+    .terminal-box {
+      border: 1px solid var(--hacker-green);
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.2) inset, 0 0 10px rgba(0, 255, 0, 0.2);
+      background: rgba(0, 20, 0, 0.8);
+    }
+
+    .console-log {
+      height: 200px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--hacker-green) #000;
+    }
+
+    .console-log::-webkit-scrollbar { width: 8px; }
+    .console-log::-webkit-scrollbar-thumb { background: var(--hacker-green); }
+
+    .input-hack {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--hacker-green);
+      color: var(--hacker-green);
+      outline: none;
+      box-shadow: none;
+    }
+    
+    .input-hack::placeholder {
+      color: rgba(0, 255, 0, 0.5);
+    }
+
+    .btn-hack {
+      background: transparent;
+      border: 1px solid var(--hacker-green);
+      color: var(--hacker-green);
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+
+    .btn-hack:hover {
+      background: var(--hacker-green);
       color: #000;
-      transition: all 0.3s ease;
+      box-shadow: 0 0 15px var(--hacker-green);
+      cursor: pointer;
     }
-    .btn-yellow:hover {
-      background: linear-gradient(90deg, #eab308 0%, #ca8a04 100%);
-      box-shadow: 0 0 15px rgba(250, 204, 21, 0.6);
-      transform: translateY(-2px);
+
+    .btn-danger {
+      border: 1px solid var(--alert-red);
+      color: var(--alert-red);
+    }
+    .btn-danger:hover {
+      background: var(--alert-red);
+      color: #000;
+      box-shadow: 0 0 15px var(--alert-red);
+    }
+
+    .blink {
+      animation: blinker 1s linear infinite;
+    }
+    @keyframes blinker {
+      50% { opacity: 0; }
+    }
+
+    .glitch {
+      position: relative;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+    }
+    .glitch::before {
+      left: 2px;
+      text-shadow: -1px 0 red;
+      clip: rect(24px, 550px, 90px, 0);
+      animation: glitch-anim-2 3s infinite linear alternate-reverse;
+    }
+    .glitch::after {
+      left: -2px;
+      text-shadow: -1px 0 blue;
+      clip: rect(85px, 550px, 140px, 0);
+      animation: glitch-anim 2.5s infinite linear alternate-reverse;
     }
   </style>
 </head>
-<body class="text-white font-sans">
-  <!-- Écran de chargement -->
-  <div id="loading" class="loading-screen hidden-screen">
-    <div class="animate-pulse flex flex-col items-center">
-      <svg class="w-12 h-12 mb-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-      <p class="text-lg">Connexion aux serveurs BetAndYou Kinshasa...</p>
+<body class="crt-flicker p-4 md:p-8 flex flex-col items-center min-h-screen">
+
+  <!-- Header Section -->
+  <header class="w-full max-w-4xl mb-6 text-center">
+    <h1 class="text-3xl md:text-5xl font-bold glitch" data-text="NTOKOZO_BOTNET_V4.2">NTOKOZO_BOTNET_V4.2</h1>
+    <p class="mt-2 text-sm md:text-base opacity-80">TARGET: BETANDYOU | REGION: KINSHASA, RDC | STATUS: <span class="blink">ONLINE</span></p>
+    <div class="h-px w-full bg-green-500 my-4 opacity-50"></div>
+  </header>
+
+  <!-- Main Interface -->
+  <main class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+    
+    <!-- Left Panel: Connection & Control -->
+    <div class="terminal-box p-6 flex flex-col gap-6">
+      <div>
+        <h2 class="text-xl border-b border-green-500 pb-2 mb-4">> [INITIALIZE_CONNECTION]</h2>
+        <div class="flex flex-col gap-4">
+          <label class="text-sm">ENTER TARGET ACCOUNT ID (BETANDYOU):</label>
+          <div class="flex items-center gap-2 text-xl">
+            <span>root@rdc:~$</span>
+            <input id="userId" type="text" placeholder="123456789" class="input-hack flex-1 p-2 font-bold" autocomplete="off">
+          </div>
+          <button id="connectBtn" class="btn-hack py-3 px-4 font-bold tracking-widest mt-2">> EXECUTE_BYPASS</button>
+        </div>
+      </div>
+
+      <div id="moduleSelection" class="opacity-50 pointer-events-none transition-opacity duration-500">
+        <h2 class="text-xl border-b border-green-500 pb-2 mb-4">> [SELECT_PAYLOAD]</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <button class="btn-hack py-2 text-sm game-btn">AVIATOR</button>
+          <button class="btn-hack py-2 text-sm game-btn">MINES</button>
+          <button class="btn-hack py-2 text-sm game-btn">PENALTY</button>
+        </div>
+        <button id="injectBtn" class="btn-hack w-full py-4 font-bold text-lg mt-4">> INJECT_ALGORITHM</button>
+      </div>
+    </div>
+
+    <!-- Right Panel: Console output -->
+    <div class="terminal-box p-6 flex flex-col">
+      <h2 class="text-xl border-b border-green-500 pb-2 mb-4">> [SYSTEM_LOGS]</h2>
+      <div id="console" class="console-log flex-1 text-sm font-mono leading-relaxed space-y-1">
+        <p>[SYS] Botnet node established in Kinshasa.</p>
+        <p>[SYS] Awaiting target ID injection...</p>
+      </div>
+      <div class="mt-4 text-xs opacity-70 flex justify-between">
+        <span>ENCRYPTION: AES-256</span>
+        <span>PING: 12ms</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Critical Error Modal (Deposit Required) -->
+  <div id="errorOverlay" class="hidden fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4">
+    <div class="terminal-box border-red-600 bg-red-900 bg-opacity-20 p-8 max-w-lg w-full text-center relative shadow-[0_0_30px_#ff0000]">
+      <h2 class="text-3xl text-red-500 font-bold mb-4 blink">> FATAL_EXCEPTION_0x00A</h2>
+      <p class="text-red-400 mb-6 font-mono text-lg">
+        [ERROR] SOLDE DU COMPTE INSUFFISANT POUR LE BYPASS.
+      </p>
+      <div class="text-left text-sm text-red-300 mb-6 space-y-2 border-l-2 border-red-500 pl-4">
+        <p>> Analyse du portefeuille BetAndYou...</p>
+        <p>> Solde détecté : <span class="text-white">0.00 CDF</span></p>
+        <p>> Requis minimum : <span class="text-white font-bold">5.000 CDF</span></p>
+        <p>> Cause : L'algorithme nécessite une mise réelle pour tromper les serveurs Provably Fair.</p>
+      </div>
+      
+      <div class="border border-red-500 p-4 mb-6 bg-black">
+        <p class="text-sm mb-2 text-white">PROCÉDURE DE CORRECTION REQUISE :</p>
+        <p class="text-xs text-gray-400 mb-2">1. Créez un NOUVEAU compte pour réinitialiser le tracker.</p>
+        <p class="text-xs text-gray-400 mb-4">2. Utilisez le code de déblocage réseau :</p>
+        <div class="text-2xl font-bold text-white tracking-[0.5em] bg-red-900 bg-opacity-50 py-2">ALP33</div>
+      </div>
+
+      <a href="https://refpa69905.com/L?tag=d_5160092m_64375c_&site=5160092&ad=64375&r=registration?bonus=casino" target="_blank" class="block w-full btn-danger py-4 font-bold text-lg mb-4">
+        > FORCER_LE_DEPOT_MAINTENANT
+      </a>
+      <button id="closeErrorBtn" class="text-red-500 text-sm hover:underline">> ABORT_PROCESS</button>
     </div>
   </div>
 
-  <div id="mainContent" class="">
-    <!-- En-tête -->
-    <header class="w-full bg-gray-900 border-b border-yellow-500 p-4 flex justify-between items-center shadow-lg">
-      <h1 class="text-2xl font-black italic text-yellow-400 tracking-wider">BET<span class="text-white">AND</span>YOU <span class="text-sm font-normal text-gray-400">RDC</span></h1>
-      <nav class="space-x-4 hidden md:block font-semibold">
-        <a href="#how" class="hover:text-yellow-400 transition">Comment ça marche</a>
-        <a href="#games" class="hover:text-yellow-400 transition">Jeux</a>
-      </nav>
-    </header>
-
-    <!-- Section Principale -->
-    <section class="min-h-screen flex flex-col items-center justify-center px-4 text-center bg-gradient-to-b from-gray-900 to-black">
-      <h2 class="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">
-        Dominez le jeu avec <br> <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600">l'IA Kinshasa</span>
-      </h2>
-      <div class="mb-6 text-xl font-bold bg-gray-800 py-2 px-6 rounded-full border border-gray-700">
-        👋 Officiel <span class="text-yellow-400">Ntokozo</span> x BetAndYou
-      </div>
-      <p class="max-w-2xl mb-8 text-gray-300 text-lg">
-        Rejoignez les parieurs congolais qui explosent leurs gains sur Aviator, Mines et Penalty.  
-        Précision certifiée à 98 %, signaux en direct et retraits instantanés par Mobile Money !
-      </p>
-      
-      <div class="bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700 w-full max-w-md">
-        <label class="block text-left text-gray-400 text-sm font-bold mb-2">Votre ID Joueur BetAndYou</label>
-        <input id="userId" type="text" placeholder="Ex: 123456789" class="w-full bg-gray-900 text-white border border-gray-600 p-4 rounded-xl mb-6 focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition">
-        <button id="connectButton" class="w-full btn-yellow font-bold py-4 px-6 rounded-xl text-xl uppercase tracking-wide">
-          Connecter mon compte
-        </button>
-
-        <!-- Succès de connexion -->
-        <div id="connectionSuccess" class="hidden mt-6 bg-green-900 bg-opacity-30 border border-green-500 p-4 rounded-xl">
-          <p class="text-green-400 font-bold mb-2">✅ ID : <span id="accountIdDisplay"></span> connecté !</p>
-          <p class="text-sm text-gray-300 mb-4">Statut : <span class="text-yellow-400 font-bold">Actif (Serveur RDC)</span> | Précision IA 100%</p>
-          <button id="getSignalButton" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-xl text-lg transition shadow-lg shadow-green-500/30">
-            Obtenir le signal IA
-          </button>
-        </div>
-      </div>
-
-      <!-- Erreur de dépôt -->
-      <div id="errorBox" class="hidden bg-gray-900 border-2 border-red-600 p-6 rounded-2xl max-w-md mx-auto mt-6 shadow-2xl shadow-red-900/50">
-        <div class="flex justify-center mb-4">
-          <span class="text-5xl">⚠️</span>
-        </div>
-        <h2 class="text-2xl font-black text-red-500 mb-2">Dépôt requis !</h2>
-        <p class="mb-6 text-gray-300">
-          Votre solde actuel est insuffisant. Vous devez effectuer un dépôt d’au moins <strong class="text-yellow-400 text-lg">8.000 CDF</strong> pour activer l'algorithme et recevoir les signaux.
-        </p>
-        <a href="https://refpa69905.com/L?tag=d_5851446m_64375c_&site=5851446&ad=64375&r=registration&type=phone&bonus=casino" target="_blank" id="depositButton" class="block w-full btn-yellow font-bold py-3 px-4 rounded-xl text-lg mb-4">
-          Déposer via Mobile Money
-        </a>
-        <div class="bg-black border border-gray-700 text-white p-4 rounded-xl text-center">
-          <p class="text-sm text-gray-400 mb-2">Code Promo Obligatoire :</p>
-          <div class="text-2xl font-black text-yellow-400 tracking-widest bg-gray-900 py-2 rounded-lg border border-dashed border-yellow-500">CNG778</div>
-          <p class="text-xs text-gray-500 mt-2">Créez un nouveau compte avec ce code pour un bypass à 100%.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Gagnants en direct -->
-    <section class="bg-gray-900 py-16 px-6 text-center border-t border-gray-800">
-      <h3 class="text-3xl font-black text-white mb-2">Derniers retraits <span class="text-yellow-400">Kinshasa</span></h3>
-      <p class="text-gray-400 mb-8">Mis à jour en temps réel (CDF)</p>
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 text-left max-w-5xl mx-auto">
-        <div class="bg-gray-800 p-4 rounded-lg border-l-4 border-yellow-400 flex justify-between items-center"><span class="text-gray-300">👤 ID: 1218***422</span><span class="font-bold text-green-400">+ 675 000 CDF</span></div>
-        <div class="bg-gray-800 p-4 rounded-lg border-l-4 border-yellow-400 flex justify-between items-center"><span class="text-gray-300">👤 ID: 9912***741</span><span class="font-bold text-green-400">+ 255 000 CDF</span></div>
-        <div class="bg-gray-800 p-4 rounded-lg border-l-4 border-yellow-400 flex justify-between items-center"><span class="text-gray-300">👤 ID: 3099***822</span><span class="font-bold text-green-400">+ 640 000 CDF</span></div>
-        <div class="bg-gray-800 p-4 rounded-lg border-l-4 border-yellow-400 flex justify-between items-center"><span class="text-gray-300">👤 ID: 1187***121</span><span class="font-bold text-green-400">+ 520 000 CDF</span></div>
-        <div class="bg-gray-800 p-4 rounded-lg border-l-4 border-yellow-400 flex justify-between items-center"><span class="text-gray-300">👤 ID: 4412***113</span><span class="font-bold text-green-400">+ 310 000 CDF</span></div>
-        <div class="bg-gray-800 p-4 rounded-lg border-l-4 border-yellow-400 flex justify-between items-center"><span class="text-gray-300">👤 ID: 8283***091</span><span class="font-bold text-green-400">+ 498 000 CDF</span></div>
-      </div>
-    </section>
-
-    <!-- Jeux -->
-    <section id="games" class="bg-black py-16 px-6 text-center">
-      <h3 class="text-3xl font-black text-yellow-400 mb-10">Jeux Piratés par l'IA</h3>
-      <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-        <div class="bg-gray-900 p-8 rounded-2xl border border-gray-800 hover:border-yellow-400 transition duration-300">
-          <div class="text-5xl mb-4">✈️</div>
-          <h4 class="text-2xl font-bold mb-3 text-white">Aviator</h4>
-          <p class="text-gray-400">Le multiplicateur exact est calculé avant le décollage de l'avion. Encaissez avant le crash à coup sûr.</p>
-        </div>
-        <div class="bg-gray-900 p-8 rounded-2xl border border-gray-800 hover:border-yellow-400 transition duration-300">
-          <div class="text-5xl mb-4">💣</div>
-          <h4 class="text-2xl font-bold mb-3 text-white">Mines</h4>
-          <p class="text-gray-400">L'algorithme révèle les cases sécurisées. Ramassez les étoiles et esquivez les bombes sans risque.</p>
-        </div>
-        <div class="bg-gray-900 p-8 rounded-2xl border border-gray-800 hover:border-yellow-400 transition duration-300">
-          <div class="text-5xl mb-4">⚽</div>
-          <h4 class="text-2xl font-bold mb-3 text-white">Penalty</h4>
-          <p class="text-gray-400">Anticipation des mouvements du gardien. Tirez là où le système vous l'indique pour marquer 100% du temps.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Console -->
-    <section class="bg-gray-900 py-12 px-6 text-center border-t border-gray-800">
-      <h3 class="text-xl font-bold text-gray-500 mb-4">[ SYSTEM TERMINAL - KINSHASA NODE ]</h3>
-      <div class="console-box max-w-3xl mx-auto text-left text-sm" id="console">
-        <p>[SYS] Initialisation du noyau IA...</p>
-        <p>[SYS] Connexion à l'API BetAndYou (RDC) établie ✅</p>
-        <p>[INFO] En attente de l'ID utilisateur pour injection...</p>
-      </div>
-    </section>
-
-    <!-- Pied de page -->
-    <footer class="bg-black text-center text-gray-600 text-sm py-8 border-t border-gray-900">
-      <p class="font-bold text-gray-500 mb-2">BETANDYOU RDC HACK © 2026</p>
-      <p>Service de prédiction IA. Les jeux d'argent comportent des risques. Jouez de manière responsable.</p>
-    </footer>
-  </div>
-
   <script>
-    // Simuler le chargement
-    setTimeout(() => {
-      document.getElementById("loading").classList.add("hidden-screen");
-      document.getElementById("mainContent").classList.remove("hidden-screen");
-    }, 2500);
+    const consoleBox = document.getElementById('console');
+    const userIdInput = document.getElementById('userId');
+    const connectBtn = document.getElementById('connectBtn');
+    const moduleSelection = document.getElementById('moduleSelection');
+    const gameBtns = document.querySelectorAll('.game-btn');
+    const injectBtn = document.getElementById('injectBtn');
+    const errorOverlay = document.getElementById('errorOverlay');
+    const closeErrorBtn = document.getElementById('closeErrorBtn');
 
-    // Fonctionnalité de connexion
-    document.getElementById("connectButton").addEventListener("click", () => {
-      const userId = document.getElementById("userId").value;
-      const consoleBox = document.getElementById("console");
+    let selectedGame = null;
+
+    function logToConsole(message, type = 'info') {
+      const p = document.createElement('p');
+      if (type === 'error') p.className = 'text-red-500';
+      else if (type === 'success') p.className = 'text-green-300 font-bold';
+      else p.className = 'text-green-500';
       
-      if (userId.length > 3) {
-        document.getElementById("accountIdDisplay").innerText = userId;
-        document.getElementById("connectionSuccess").classList.remove("hidden");
-        document.getElementById("errorBox").classList.add("hidden");
-        
-        // Ajout dans la console
-        consoleBox.innerHTML += `<p class="text-white mt-2">[USER] Tentative de connexion ID: ${userId}...</p>`;
-        setTimeout(() => {
-          consoleBox.innerHTML += `<p class="text-green-400">[SUCCESS] Bypass du pare-feu réussi pour ${userId}.</p>`;
-          consoleBox.scrollTop = consoleBox.scrollHeight;
-        }, 1000);
-      } else {
-        alert("Veuillez entrer un ID BetAndYou valide.");
+      const time = new Date().toLocaleTimeString('fr-FR', { hour12: false });
+      p.innerText = `[${time}] ${message}`;
+      consoleBox.appendChild(p);
+      consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+
+    // Connexion
+    connectBtn.addEventListener('click', () => {
+      const id = userIdInput.value.trim();
+      if (id.length < 4) {
+        logToConsole("ERR: ID INVALIDE. FORMAT REQUIS.", "error");
+        return;
       }
+      
+      connectBtn.disabled = true;
+      userIdInput.disabled = true;
+      logToConsole(`Initialisation du handshake pour ID: ${id}...`);
+      
+      setTimeout(() => {
+        logToConsole("Contournement du pare-feu BetAndYou...", "info");
+      }, 800);
+
+      setTimeout(() => {
+        logToConsole(`SUCCESS: Accès root accordé pour la cible ${id}.`, "success");
+        moduleSelection.classList.remove('opacity-50', 'pointer-events-none');
+        connectBtn.innerText = "> CONNECTED";
+      }, 2000);
     });
 
-    // Fonctionnalité d'obtention de signal (déclenche l'erreur de dépôt)
-    document.getElementById("getSignalButton").addEventListener("click", () => {
-      document.getElementById("errorBox").classList.remove("hidden");
-      document.getElementById("errorBox").scrollIntoView({ behavior: 'smooth' });
-      
-      const consoleBox = document.getElementById("console");
-      consoleBox.innerHTML += `<p class="text-red-500 mt-2">[ERROR] Solde insuffisant détecté. Requis: 5000 CDF.</p>`;
-      consoleBox.scrollTop = consoleBox.scrollHeight;
+    // Sélection du jeu
+    gameBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        gameBtns.forEach(b => {
+          b.classList.remove('bg-green-500', 'text-black');
+          b.classList.add('bg-transparent', 'text-green-500');
+        });
+        e.target.classList.remove('bg-transparent', 'text-green-500');
+        e.target.classList.add('bg-green-500', 'text-black');
+        selectedGame = e.target.innerText;
+        logToConsole(`Module chargé : [${selectedGame}_EXPLOIT.exe]`);
+      });
+    });
+
+    // Injection / Erreur
+    injectBtn.addEventListener('click', () => {
+      if (!selectedGame) {
+        logToConsole("ERR: AUCUN PAYLOAD SÉLECTIONNÉ.", "error");
+        return;
+      }
+
+      logToConsole(`Lancement de l'algorithme prédictif sur ${selectedGame}...`);
+      logToConsole("Vérification des variables serveur...", "info");
+
+      setTimeout(() => {
+        logToConsole("CRITICAL_ERROR: SOLDE INSUFFISANT DÉTECTÉ.", "error");
+        errorOverlay.classList.remove('hidden');
+      }, 1500);
+    });
+
+    // Fermer l'erreur
+    closeErrorBtn.addEventListener('click', () => {
+      errorOverlay.classList.add('hidden');
+      logToConsole("Processus d'injection avorté par l'utilisateur.", "info");
     });
   </script>
 </body>
